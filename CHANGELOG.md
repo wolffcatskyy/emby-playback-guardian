@@ -5,6 +5,17 @@ All notable changes to Emby Playback Guardian are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `QBIT_API_KEY` for qBittorrent 5.2+ API key authentication (thanks @jimmy-x86).
+
+### Fixed
+
+- qBittorrent 5.2 logins, which answer HTTP 204, are no longer treated as failures.
+- Login is skipped when no qBittorrent credentials are set.
+
 ## [1.3.3] — 2026-10-16
 
 ### Added

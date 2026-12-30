@@ -12,6 +12,7 @@ services:
       # QBIT_URL: "http://qbittorrent:8080"
       # QBIT_USERNAME: "admin"
       # QBIT_PASSWORD: "your-password"
+      # QBIT_API_KEY: ""   # qBittorrent 5.2+, instead of username and password
       # SABnzbd (optional)
       # SABNZBD_URL: "http://sabnzbd:8080"
       # SABNZBD_API_KEY: "your-sab-key"
