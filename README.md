@@ -245,8 +245,14 @@ All configuration is via environment variables. Only `EMBY_URL` and `EMBY_API_KE
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `QBIT_URL` | qBittorrent Web UI URL (e.g. `http://192.168.1.10:8080`) | _(empty)_ |
-| `QBIT_USERNAME` | qBittorrent username | `admin` |
+| `QBIT_USERNAME` | qBittorrent username (defaults to `admin` when only a password is set) | _(empty)_ |
 | `QBIT_PASSWORD` | qBittorrent password | _(empty)_ |
+| `QBIT_API_KEY` | API key generated in qBittorrent's Web UI settings (qBittorrent 5.2+) | _(empty)_ |
+
+Set `QBIT_API_KEY` in your local environment to use it in place of
+`QBIT_USERNAME` and `QBIT_PASSWORD`. Keep the key out of version control.
+Leave all three empty when the qBittorrent Web API allows requests from the
+Guardian without authentication (eg. on localhost).
 
 ### SABnzbd (optional)
 
