@@ -69,8 +69,9 @@ SERVER_TYPE = env("SERVER_TYPE", "emby").lower()
 
 # qBittorrent (optional)
 QBIT_URL = env("QBIT_URL", "")
-QBIT_USERNAME = env("QBIT_USERNAME", "admin")
+QBIT_USERNAME = env("QBIT_USERNAME", "")
 QBIT_PASSWORD = env("QBIT_PASSWORD", "")
+QBIT_API_KEY = env("QBIT_API_KEY", "")
 
 # SABnzbd (optional)
 SABNZBD_URL = env("SABNZBD_URL", "")
@@ -434,35 +435,39 @@ class EmbyClient:
 # --- qBittorrent Client ----------------------------------------------------------
 
 class QBitClient:
-    """qBittorrent Web API client with session cookie management."""
+    """qBittorrent Web API client with API key or session cookie authentication."""
 
-    def __init__(self, url, username, password):
+    def __init__(self, url, username, password, api_key=""):
         self.base = url.rstrip("/")
         self.username = username
         self.password = password
+        self.api_key = api_key
         self.session = requests.Session()
+        if self.api_key:
+            self.session.headers["Authorization"] = f"Bearer {self.api_key}"
         self._authenticated = False
 
     def _login(self):
         resp = self.session.post(
             f"{self.base}/api/v2/auth/login",
-            data={"username": self.username, "password": self.password},
+            data={"username": self.username or "admin", "password": self.password},
             timeout=10
         )
-        if resp.text.strip() == "Ok.":
+        if resp.status_code == 204 or (resp.status_code == 200 and resp.text.strip() == "Ok."):
             self._authenticated = True
             log.debug("qBittorrent: authenticated")
         else:
             raise ConnectionError(f"qBittorrent auth failed: {resp.text}")
 
     def _request(self, method, endpoint, **kwargs):
-        if not self._authenticated:
+        use_password_login = not self.api_key and (self.username or self.password)
+        if use_password_login and not self._authenticated:
             self._login()
         kwargs.setdefault("timeout", 10)
         resp = retry_request(
             self.session.request, method, f"{self.base}{endpoint}", **kwargs
         )
-        if resp.status_code == 403:
+        if resp.status_code == 403 and use_password_login:
             self._login()
             resp = retry_request(
                 self.session.request, method, f"{self.base}{endpoint}", **kwargs
@@ -493,7 +498,6 @@ class QBitClient:
 
     def test_connection(self):
         try:
-            self._login()
             mode = "alt" if self.is_alt_speed_enabled() else "normal"
             log.info(f"Connected to qBittorrent at {self.base} "
                      f"(speed mode: {mode})")
@@ -1210,7 +1214,7 @@ def main():
 
     qbit = None
     if QBIT_URL:
-        qbit = QBitClient(QBIT_URL, QBIT_USERNAME, QBIT_PASSWORD)
+        qbit = QBitClient(QBIT_URL, QBIT_USERNAME, QBIT_PASSWORD, api_key=QBIT_API_KEY)
         qbit.test_connection()
     else:
         log.info("qBittorrent: not configured (skipping)")
